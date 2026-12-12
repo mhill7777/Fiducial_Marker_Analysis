@@ -1,0 +1,9 @@
+[submodule "apriltag"]
+	path = external/apriltag
+	url = https://github.com/AprilRobotics/apriltag.git
+[submodule "CCTag"]
+	path = external/CCTag
+	url = https://github.com/alicevision/CCTag.git
+[submodule "topotag"]
+	path = external/topotag
+	url = https://github.com/herohuyongtao/topotag.git

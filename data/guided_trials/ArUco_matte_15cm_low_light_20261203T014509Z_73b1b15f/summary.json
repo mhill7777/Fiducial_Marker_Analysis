@@ -1,0 +1,19 @@
+{
+  "detector": "ArUco",
+  "target_id": 7,
+  "finish": "matte",
+  "distance_cm": 15,
+  "ground_truth_cm": 15.0,
+  "lighting": "low_light",
+  "lux": 2.0,
+  "total_frames": 150,
+  "decoded_frames": 0,
+  "detection_rate_pct": 0.0,
+  "passes_95_pct": false,
+  "pose_frames": 0,
+  "mean_absolute_z_error_cm": null,
+  "z_jitter_cm": null,
+  "iterative_pnp_pose_frames": 0,
+  "iterative_pnp_mean_absolute_z_error_cm": null,
+  "iterative_pnp_z_jitter_cm": null
+}

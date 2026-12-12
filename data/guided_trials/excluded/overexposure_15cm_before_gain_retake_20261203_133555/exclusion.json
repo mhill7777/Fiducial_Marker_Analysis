@@ -1,0 +1,15 @@
+﻿{
+    "trials":  [
+                   "AprilTag_glossy_15cm_overexposure_20261203T182309Z_0b3493c7",
+                   "AprilTag_matte_15cm_overexposure_20261203T181753Z_46128575",
+                   "ArUco_glossy_15cm_overexposure_20261203T182211Z_f55b8c9f",
+                   "ArUco_matte_15cm_overexposure_20261203T180537Z_5e4df1d3",
+                   "CCTag_glossy_15cm_overexposure_20261203T182639Z_a9f7e1be",
+                   "CCTag_matte_15cm_overexposure_20261203T182050Z_a12feccc",
+                   "TopoTag_glossy_15cm_overexposure_20261203T182414Z_1a8598b1",
+                   "TopoTag_matte_15cm_overexposure_20261203T181930Z_4a2f18e7"
+               ],
+    "excluded_at_utc":  "2026-12-03T18:35:55.7467303Z",
+    "reason":  "Operator requested retakes of the 15 cm overexposure setups after a camera gain adjustment. Gain was not logged on these recordings.",
+    "session":  "a6d106b4d72a42fc8c2cd330805856f4"
+}

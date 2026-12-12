@@ -1,0 +1,27 @@
+# Local Python and Visual Studio environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.vs/
+.vscode/
+
+# Native build products
+build/
+build_*/
+out/
+vcpkg_installed/
+*.exe
+*.dll
+*.pdb
+
+# Local camera recordings, scratch output, and generated reports
+*.avi
+/data/new_trials/
+/data/trial_logs/
+/data/live_temp_frame.png
+/data/cctag_test_output/
+/data/cctag4CC.out
+/data/calibration_check.json
+/reproduced_results/
+~$*

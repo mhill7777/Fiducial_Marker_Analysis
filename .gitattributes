@@ -1,0 +1,5 @@
+*.pdf binary
+*.png binary
+*.docx binary
+*.xlsx binary
+*.patch text eol=lf

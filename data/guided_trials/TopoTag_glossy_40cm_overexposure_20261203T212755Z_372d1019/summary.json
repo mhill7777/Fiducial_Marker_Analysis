@@ -1,0 +1,21 @@
+{
+  "detector": "TopoTag",
+  "target_id": 1,
+  "finish": "glossy",
+  "distance_cm": 40,
+  "ground_truth_cm": 37.5,
+  "lighting": "overexposure",
+  "lux": 12500.0,
+  "total_frames": 150,
+  "decoded_frames": 132,
+  "detector_error_frames": 5,
+  "detection_rate_pct": 88.0,
+  "passes_95_pct": false,
+  "estimated_duration_s": 5.363251433366289,
+  "largest_frame_gap_s": 0.09738980000838637,
+  "duration_warning": true,
+  "timing_gap_warning": true,
+  "pose_frames": 132,
+  "mean_absolute_z_error_cm": 1.4239401515151513,
+  "z_jitter_cm": 0.002403237633257165
+}

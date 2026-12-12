@@ -1,0 +1,176 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\title{Fiducial Marker Detection and Depth Estimation Under Varying Lighting}
+\author{Your Name}
+\date{}
+
+% Upload the PNGs beside main.tex to include them in Overleaf.
+% The second path lets the same file find the existing local exports.
+\newcommand{\insertresultfigure}[2]{%
+  \begin{figure}[p]
+    \centering
+    \includegraphics[width=\linewidth,height=0.79\textheight,keepaspectratio]{#1}
+    \caption{#2}
+  \end{figure}%
+}
+\newcommand{\resultfigure}[2]{%
+  \IfFileExists{#1}{\insertresultfigure{#1}{#2}}{%
+    \IfFileExists{experiment_results/graphs/#1}{%
+      \insertresultfigure{experiment_results/graphs/#1}{#2}%
+    }{}%
+  }%
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This study compared ArUco, AprilTag, TopoTag, and CCTag on matte and glossy prints at two nominal distances and under five lighting conditions. The dataset comprised 80 stationary trials and 12,000 frames captured with a calibrated Logitech C920. AprilTag had the highest overall expected-ID detection rate (89.8\%) and was the only system to detect its target at 2~lux. TopoTag had the lowest median trial depth error (0.76~cm) among the three implementations that estimated depth, with valid estimates in 15 of 20 trials. These results describe detection reliability and depth performance under the tested camera settings and lighting conditions.
+\end{abstract}
+
+\section{Introduction}
+
+Visual fiducial markers provide recognizable landmarks for camera-based localization in robotics, autonomous navigation, and augmented reality. Low light can reduce contrast, while shadows and reflections can obscure individual features even when measured illuminance is high. This study asks how lighting, print finish, and camera-to-marker distance affect expected-ID detection, axial depth error, and within-trial depth variation for four fiducial marker systems.
+
+\section{Related Work}
+
+Jurado-Rodriguez et al.\ compared planar marker systems using common measures for detection, accuracy, and occlusion tolerance \cite{jurado2023}. P\u{a}tru et al.\ varied lighting and distance when evaluating ArUco, AprilTag, and CCTag \cite{patru2023}. This experiment builds on those comparisons by testing matte and glossy prints across five lighting conditions, including directional shadow, direct high-lux illumination, and outdoor light. Marker design motivates that comparison. ArUco and AprilTag provide square corners, CCTag uses concentric rings to localize the projected marker center, and TopoTag uses the arrangement of its internal features for detection and its vertices for pose estimation \cite{calvet2016,yu2021}. Shadows and reflections can hide different features in each of these designs.
+
+Kalaitzakis et al.\ evaluated fiducial systems as complete localization pipelines \cite{kalaitzakis2020}. This study applies the same expected-ID and depth metrics across systems while using a primary pose estimator suited to the features each detector provides. A separate, same-frame comparison uses iterative perspective-$n$-point (PnP) for ArUco and AprilTag, which both provide four corner correspondences. CCTag contributes to the detection comparison through its decoded ID, and the implemented wrapper supplies a two-dimensional center.
+
+\section{Methods}
+
+\subsection{Camera, targets, and trial design}
+
+A Logitech C920 USB webcam was taped to a fixed surface. OpenCV calibration used 16 views of a printed checkerboard with $9 \times 6$ inner corners at $1280 \times 720$ pixels. The root mean square reprojection error was 0.654 pixels. A digital lux meter recorded the illuminance for each trial, and a tape measure provided the camera-to-marker reference distance.
+
+The experiment retained one recording for each combination of four marker families, two print finishes (matte and glossy), two nominal distances (15 and 40~cm), and five lighting conditions (low light, nominal indoor light, directional shadow, direct high-lux illumination, and natural outdoor light). The two finishes used the same ID and configured feature size within each marker family. ArUco and AprilTag used ID~7 with 50~mm sides. TopoTag used ID~1 with a configured size of 40~mm. CCTag used ID~0 with three rings and a 50~mm outer diameter.
+
+The original plan included a 100~cm setting and 120 configurations. The final design retained the two shorter nominal distances. Fifteen early trials labeled 40~cm were corrected to 38~cm following a placement check. In the outdoor series, the trials labeled 15~cm were measured at 37.5~cm, and those labeled 40~cm were measured at 15~cm. The analysis used the measured or corrected distances as the reference and kept the nominal labels in the trial records.
+
+\subsection{Capture and analysis}
+
+Each target faced the camera, and both remained stationary during recording. After setting the lighting and recording illuminance, the operator checked framing in a live preview. Windows DirectShow requested 30 frames per second. Each recording contained exactly 150 frames at $1280 \times 720$ pixels in lossless FFV1 video. The fixed frame count replaced a five-second capture rule because the delivered frame rate varied. Host frame timestamps and camera settings were logged, with timing deviations flagged. Retained recordings required all 150 frames and verified exposure.
+
+DirectShow manual exposure was set to $-6$ for the non-outdoor trials and $-8$ for the outdoor series. The outdoor series was restarted after the setting changed. The near direct-light trials were repeated after a gain adjustment, with reported gain of 109 for those clips and 0 for the farther direct-light and outdoor clips. Earlier trials lacked gain logs. The analysis used the final retained clip per setup and excluded superseded recordings. The matte CCTag trial at 15~cm under nominal indoor light was repeated after an initial clip with zero detections, and the reported results use the repeat.
+
+The analysis ran each saved frame through its assigned detector using Python~3.11 and OpenCV. ArUco used OpenCV's \texttt{DICT\_6X6\_250} dictionary and SQPnP with four detected corners. AprilTag used the \texttt{tag36h11} family through \texttt{pupil\_apriltags} and its native pose estimator on distortion-corrected images. TopoTag used its native executable and pose estimator with the calibrated camera parameters. The native C++ CCTag detector returned an ID and image center through the wrapper. Depth was evaluated for ArUco, AprilTag, and TopoTag. The iterative OpenCV \texttt{solvePnP} baseline was evaluated for ArUco and AprilTag on frames with estimates from both solvers.
+
+\subsection{Evaluation metrics}
+
+The trial detection rate was \(100\% \times D/150\), where \(D\) was the number of frames containing at least one decode of the expected ID. Each frame counted once toward detection. Native detector errors counted as misses. A trial passed the detection benchmark at a rate of at least 95\%.
+
+Depth metrics used frames with exactly one matching marker and a valid estimate. Let \(\hat z_i\) denote the estimated translation along the camera's \(Z\) axis for frame \(i\), \(z_{\mathrm{ref}}\) the tape-measured or corrected reference distance, and \(N\) the number of valid estimates in a trial. Mean absolute error (MAE) and depth jitter were computed in centimeters as
+\begin{align}
+  \mathrm{MAE}_Z &= \frac{1}{N}\sum_{i=1}^{N}
+  \left|\hat z_i-z_{\mathrm{ref}}\right|, \qquad N \ge 1, \\
+  s_Z &= \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}
+  \left(\hat z_i-\overline{\hat z}\right)^2}, \qquad N \ge 2,
+\end{align}
+where \(\overline{\hat z}\) is the mean of the valid estimates. Trial-level MAE and jitter were summarized with medians over clips for which the metric was available. The summaries are descriptive because each setup had one retained clip and successive frames were temporally related.
+
+\section{Results}
+
+The final dataset contained 80 trials and 12,000 frames. The measured or corrected distances were 15~cm for 40 trials, 37.5~cm for 23 trials, 38~cm for 15 trials, and 40~cm for two trials. Among the 76 trials with recorded duration estimates, the median was 5.00~s and the range was 4.97--9.42~s.
+
+\subsection{Detection reliability}
+
+AprilTag detected the expected ID in 89.8\% of frames (2,694 of 3,000) and met the 95\% trial benchmark in 18 of 20 trials. ArUco detected 80.0\% and met the benchmark in 16 trials. TopoTag detected 63.5\% and met the benchmark in zero trials. CCTag detected 37.4\% and met the benchmark in seven trials.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Expected-ID detection rates by lighting condition. Each marker rate pools 600 frames from four clips across both finishes and both nominal distance settings.}
+  \label{tab:detection}
+  \small
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    Lighting & Illuminance (lux) & ArUco (\%) & AprilTag (\%) & TopoTag (\%) & CCTag (\%) \\
+    \midrule
+    Low light          & 2               &   0.0 &  49.0 &  0.0 &  0.0 \\
+    Nominal indoor     & 320             & 100.0 & 100.0 & 86.3 & 87.7 \\
+    Directional shadow & 445--671        & 100.0 & 100.0 & 82.3 &  0.0 \\
+    Direct high-lux    & 11,000--12,500  & 100.0 & 100.0 & 62.8 &  0.0 \\
+    Outdoor            & 4,500--7,500    & 100.0 & 100.0 & 86.2 & 99.5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At 2~lux, AprilTag was the only system to decode the expected ID. It detected the marker in 3 of 300 frames at 15~cm (1.0\%) and 291 of 300 at 38~cm (97.0\%). ArUco and AprilTag detected the expected ID on every frame across the other four lighting conditions (Table~\ref{tab:detection}). CCTag had its highest detection rate outdoors (99.5\%) and recorded zero detections under low light, directional shadow, and direct high-lux illumination.
+
+The size and direction of the difference between matte and glossy prints depended on the setup. At 15~cm under nominal indoor light, CCTag detected the marker in 54.0\% of frames in the retained matte clip and 96.7\% in the glossy clip. At 15~cm under direct high-lux illumination, TopoTag detected the marker in 82.0\% of frames in the matte clip and 0.0\% in the glossy clip. The TopoTag executable failed on 93 of 3,000 frames (3.1\%) across all its trials.
+
+\subsection{Depth accuracy and stability}
+
+TopoTag had the lowest median trial depth MAE (0.76~cm), based on the 15 trials in which it produced valid depth. ArUco produced valid depth in 16 trials and AprilTag in 19. Table~\ref{tab:depth} summarizes the clips available for each system and metric. The sets of contributing clips differ among systems.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Primary axial depth estimates. A dash indicates an unavailable metric.}
+  \label{tab:depth}
+  \small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Marker & Trials with depth & Frames with depth & Median MAE (cm) & Median jitter (cm) \\
+    \midrule
+    ArUco    & 16 & 2,400 & 1.64 & 0.0042 \\
+    AprilTag & 19 & 2,692 & 1.54 & 0.0054 \\
+    TopoTag  & 15 & 1,906 & 0.76 & 0.0030 \\
+    CCTag    & \textemdash{} & \textemdash{} & \textemdash{} & \textemdash{} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For all three systems with depth estimates, median trial MAE was lower outdoors than under direct high-lux illumination. For ArUco, median MAE was 0.43~cm outdoors and 2.24~cm under direct high-lux illumination, while median jitter was 0.0520~cm outdoors and 0.0013~cm under direct high-lux illumination. Camera exposure also differed between the two conditions. Across systems, median within-trial jitter (0.0030--0.0054~cm) was smaller than median trial MAE (0.76--1.64~cm), indicating that estimates could remain stable within a clip while still differing from the measured depth.
+
+In the paired solver comparison, ArUco's median trial MAE rounded to 1.64~cm for both SQPnP and iterative PnP across 2,400 paired frames. AprilTag's median trial MAE was 1.54~cm with the native estimator and 1.55~cm with iterative PnP across 2,692 paired frames.
+
+\section{Discussion}
+
+Depth coverage matters when choosing a marker because an error calculated only on successful frames gives limited information about performance across all setups. In particular, TopoTag's low median error came from a smaller set of trials than AprilTag's. CCTag's high outdoor detection rate and zero detections under direct high-lux illumination indicate that illuminance alone is an incomplete predictor of detection in these setups. The lux readings give the illuminance for each setup, while shadow coverage and specular reflections across the targets were unmeasured.
+
+The conclusions apply to the tested targets, camera, and detector implementations. Camera exposure changed between the outdoor and other trials, and gain changed within the direct-light condition, so the comparisons reflect the combination of lighting and camera settings. Tape placement and target alignment introduce uncertainty into the depth reference. Target size and geometry also differed across marker families. The outcome of the selected CCTag repeat provides limited evidence about repeatability because the setup was repeated after observing a failure.
+
+\begin{thebibliography}{9}
+
+\bibitem{jurado2023}
+D.~Jurado-Rodriguez, R.~Mu\~noz-Salinas, S.~Garrido-Jurado, and R.~Medina-Carnicer.
+\href{https://doi.org/10.1007/s10055-023-00772-5}{Planar fiducial markers: a comparative study}.
+\emph{Virtual Reality}, 27, pp.~1733--1749, 2023.
+
+\bibitem{patru2023}
+G.-C.~P\u{a}tru, A.-I.~P\^irvan, D.~Rosner, and R.-V.~Rughinis.
+\href{https://www.scientificbulletin.upb.ro/rev_docs_arhiva/full7bc_966141.pdf}{Fiducial marker systems overview and empirical analysis of ArUco, AprilTag and CCTag}.
+\emph{U.P.B. Scientific Bulletin, Series C}, 85(2), pp.~49--62, 2023.
+
+\bibitem{calvet2016}
+L.~Calvet, P.~Gurdjos, C.~Griwodz, and S.~Gasparini.
+\href{https://www.cv-foundation.org/openaccess/content_cvpr_2016/html/Calvet_Detection_and_Accurate_CVPR_2016_paper.html}{Detection and accurate localization of circular fiducials under highly challenging conditions}.
+In \emph{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pp.~562--570, 2016.
+
+\bibitem{yu2021}
+G.~Yu, Y.~Hu, and J.~Dai.
+\href{https://doi.org/10.1109/TVCG.2020.2988466}{TopoTag: a robust and scalable topological fiducial marker system}.
+\emph{IEEE Transactions on Visualization and Computer Graphics}, 27(9), pp.~3769--3780, 2021.
+
+\bibitem{kalaitzakis2020}
+M.~Kalaitzakis, S.~Carroll, A.~Ambrosi, C.~Whitehead, and N.~Vitzilaios.
+\href{https://ieeexplore.ieee.org/document/9213977/}{Experimental comparison of fiducial markers for pose estimation}.
+In \emph{2020 International Conference on Unmanned Aircraft Systems (ICUAS)}, pp.~781--789, 2020.
+
+\end{thebibliography}
+
+\resultfigure{01_detection_heatmap.png}{Expected-ID detection rates by marker, lighting condition, finish, and distance. Distance ranges indicate that measured distances varied among markers grouped in that row.}
+\resultfigure{02_detection_by_lux.png}{Trial detection rates against measured illuminance. Plot symbols distinguish print finishes, and the dashed line marks the 95\% benchmark.}
+\resultfigure{03_z_error_by_lighting.png}{Trial mean absolute depth error by lighting condition. Horizontal bars show the median among trials with available error measurements.}
+\resultfigure{04_z_jitter_by_lighting.png}{Within-trial depth jitter by lighting condition. Horizontal bars show the median among trials with available jitter measurements.}
+\resultfigure{05_measured_vs_estimated_depth.png}{Measured distance and mean estimated depth per trial. Error bars show within-trial standard deviation, and the diagonal marks exact agreement.}
+\resultfigure{06_pose_solver_comparison.png}{Trial mean absolute depth error for the primary estimator and the iterative PnP baseline. The diagonal marks equal error.}
+
+\end{document}

@@ -1,0 +1,51 @@
+{
+  "id": "a6d106b4d72a42fc8c2cd330805856f4",
+  "camera_index": 1,
+  "exposure": -6,
+  "targets": {
+    "ArUco/matte": {
+      "cctag_rings": 4,
+      "target_id": 7,
+      "tag_size_cm": 5.0
+    },
+    "ArUco/glossy": {
+      "cctag_rings": 4,
+      "target_id": 7,
+      "tag_size_cm": 5.0
+    },
+    "AprilTag/matte": {
+      "cctag_rings": 4,
+      "target_id": 7,
+      "tag_size_cm": 5.0
+    },
+    "AprilTag/glossy": {
+      "cctag_rings": 4,
+      "target_id": 7,
+      "tag_size_cm": 5.0
+    },
+    "TopoTag/matte": {
+      "cctag_rings": 4,
+      "target_id": 1,
+      "tag_size_cm": 4.0
+    },
+    "TopoTag/glossy": {
+      "cctag_rings": 4,
+      "target_id": 1,
+      "tag_size_cm": 4.0
+    },
+    "CCTag/matte": {
+      "cctag_rings": 3,
+      "target_id": 0,
+      "tag_size_cm": 5.0
+    },
+    "CCTag/glossy": {
+      "cctag_rings": 3,
+      "target_id": 0,
+      "tag_size_cm": 5.0
+    }
+  },
+  "camera_gain": 0,
+  "exposure_by_lighting": {
+    "outdoor": -8
+  }
+}

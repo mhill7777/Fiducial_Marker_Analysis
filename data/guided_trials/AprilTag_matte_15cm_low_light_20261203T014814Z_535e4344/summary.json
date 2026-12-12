@@ -1,0 +1,19 @@
+{
+  "detector": "AprilTag",
+  "target_id": 7,
+  "finish": "matte",
+  "distance_cm": 15,
+  "ground_truth_cm": 15.0,
+  "lighting": "low_light",
+  "lux": 2.0,
+  "total_frames": 150,
+  "decoded_frames": 2,
+  "detection_rate_pct": 1.3333333333333333,
+  "passes_95_pct": false,
+  "pose_frames": 1,
+  "mean_absolute_z_error_cm": 0.29816746699910723,
+  "z_jitter_cm": null,
+  "iterative_pnp_pose_frames": 2,
+  "iterative_pnp_mean_absolute_z_error_cm": 0.30522125301389824,
+  "iterative_pnp_z_jitter_cm": 0.001273717656369222
+}
